@@ -1,4 +1,4 @@
-class Api::V2::Accounts::ReportsController < Api::V1::Accounts::BaseController
+class Api::V2::Accounts::ReportsController < Api::V1::Accounts::BaseController # rubocop:disable Metrics/ClassLength
   include Api::V2::Accounts::ReportsHelper
   include Api::V2::Accounts::HeatmapHelper
 
@@ -92,6 +92,12 @@ class Api::V2::Accounts::ReportsController < Api::V1::Accounts::BaseController
 
     builder = V2::Reports::OutgoingMessagesCountBuilder.new(Current.account, outgoing_messages_count_params)
     render json: builder.build
+  end
+
+  def agent_status_timeline
+    user = Current.account.users.find(params[:user_id])
+    status_range = Time.zone.at(params[:since].to_i)...Time.zone.at(params[:until].to_i)
+    render json: AgentStatusSegments::Report.new(account: Current.account, range: status_range).timeline(user.id)
   end
 
   private

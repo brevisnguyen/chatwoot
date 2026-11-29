@@ -15,7 +15,7 @@ module Api::V2::Accounts::ReportsHelper
         report[:reply_timeout_count],
         Reports::TimeFormatPresenter.new(report[:avg_reply_time]).format,
         report[:resolved_conversations_count]
-      ]
+      ] + agent_status_times(report)
     end
   end
 
@@ -75,6 +75,10 @@ module Api::V2::Accounts::ReportsHelper
 
   def report_builder(report_params)
     V2::ReportBuilder.new(Current.account, build_params(report_params))
+  end
+
+  def agent_status_times(report)
+    %i[online_time busy_time offline_time].map { |key| Reports::TimeFormatPresenter.new(report[key]).format }
   end
 
   def generate_readable_report_metrics(report)

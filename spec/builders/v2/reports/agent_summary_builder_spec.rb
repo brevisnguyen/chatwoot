@@ -78,7 +78,10 @@ RSpec.describe V2::Reports::AgentSummaryBuilder do
                 avg_reply_time: 35.0,
                 reply_count: 2,
                 reply_timeout_count: 0,
-                reply_timeout_flagged: false
+                reply_timeout_flagged: false,
+                online_time: 0,
+                busy_time: 0,
+                offline_time: 0
               },
               {
                 id: user2.id,
@@ -89,7 +92,10 @@ RSpec.describe V2::Reports::AgentSummaryBuilder do
                 avg_reply_time: nil,
                 reply_count: 0,
                 reply_timeout_count: 0,
-                reply_timeout_flagged: false
+                reply_timeout_flagged: false,
+                online_time: 0,
+                busy_time: 0,
+                offline_time: 0
               }
             ]
           )
@@ -113,7 +119,10 @@ RSpec.describe V2::Reports::AgentSummaryBuilder do
                 avg_reply_time: 20.0,
                 reply_count: 2,
                 reply_timeout_count: 0,
-                reply_timeout_flagged: false
+                reply_timeout_flagged: false,
+                online_time: 0,
+                busy_time: 0,
+                offline_time: 0
               },
               {
                 id: user2.id,
@@ -124,7 +133,10 @@ RSpec.describe V2::Reports::AgentSummaryBuilder do
                 avg_reply_time: nil,
                 reply_count: 0,
                 reply_timeout_count: 0,
-                reply_timeout_flagged: false
+                reply_timeout_flagged: false,
+                online_time: 0,
+                busy_time: 0,
+                offline_time: 0
               }
             ]
           )
@@ -149,7 +161,10 @@ RSpec.describe V2::Reports::AgentSummaryBuilder do
             avg_reply_time: nil,
             reply_count: 0,
             reply_timeout_count: 0,
-            reply_timeout_flagged: false
+            reply_timeout_flagged: false,
+            online_time: 0,
+            busy_time: 0,
+            offline_time: 0
           }
         )
       end

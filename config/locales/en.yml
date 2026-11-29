@@ -229,6 +229,9 @@ en:
       resolution_count: Resolution Count
       avg_customer_waiting_time: Avg customer waiting time
       reply_timeouts: Reply timeouts
+      online_time: Online time
+      busy_time: Busy time
+      offline_time: Offline time
     inbox_csv:
       inbox_name: Inbox name
       inbox_type: Inbox type
