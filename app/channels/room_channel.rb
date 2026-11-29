@@ -33,6 +33,12 @@ class RoomChannel < ApplicationCable::Channel
     return if @current_account.blank?
 
     ::OnlineStatusTracker.update_presence(@current_account.id, @current_user.class.name, @current_user.id)
+    return unless @current_user.is_a?(User)
+
+    # Redis status hash first; the DB is only hit when it is missing, since this runs on every agent ping.
+    status = ::OnlineStatusTracker.get_status(@current_account.id, @current_user.id) ||
+             @current_account.account_users.find_by!(user_id: @current_user.id).availability
+    ::AgentStatusSegments::Recorder.record!(account_id: @current_account.id, user_id: @current_user.id, status: status)
   end
 
   def pubsub_token

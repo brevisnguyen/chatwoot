@@ -39,6 +39,9 @@ class AccountUser < ApplicationRecord
   after_create_commit :notify_creation, :create_notification_setting
   after_destroy :notify_deletion, :remove_user_from_account
   after_save :update_presence_in_redis, if: :saved_change_to_availability?
+  # Recorder calls run after commit so their own transactions and cache writes never nest in the save's transaction.
+  after_update_commit :record_agent_status_change, if: :saved_change_to_availability?
+  after_destroy_commit :close_agent_status_segment
   after_commit :invalidate_filtered_unread_count_visibility, on: [:create, :destroy]
   after_update_commit :invalidate_filtered_unread_count_visibility_update, if: :filtered_unread_count_visibility_changed?
 
@@ -80,6 +83,17 @@ class AccountUser < ApplicationRecord
 
   def update_presence_in_redis
     OnlineStatusTracker.set_status(account.id, user.id, availability)
+  end
+
+  # Without presence the agent is offline whatever the availability, so only a present agent's segment changes.
+  def record_agent_status_change
+    return unless AgentStatusSegments::Recorder.present?(account_id, user_id)
+
+    AgentStatusSegments::Recorder.record!(account_id: account_id, user_id: user_id, status: availability)
+  end
+
+  def close_agent_status_segment
+    AgentStatusSegments::Recorder.close!(account_id: account_id, user_id: user_id)
   end
 
   def filtered_unread_count_visibility_changed?

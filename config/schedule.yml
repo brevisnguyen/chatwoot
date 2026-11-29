@@ -26,6 +26,13 @@ trigger_imap_email_inboxes_job:
   class: 'Inboxes::FetchImapEmailInboxesJob'
   queue: scheduled_jobs
 
+# executed At every minute..
+# closes online/busy agent status segments of agents whose presence went stale
+agent_status_segments_sweep_job:
+  cron: '*/1 * * * *'
+  class: 'AgentStatusSegments::SweepJob'
+  queue: scheduled_jobs
+
 # executed daily at 2230 UTC
 # which is our lowest traffic time
 remove_stale_contact_inboxes_job.rb:
