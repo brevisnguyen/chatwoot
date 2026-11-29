@@ -7,7 +7,15 @@ module Api::V2::Accounts::ReportsHelper
 
     Current.account.users.map do |agent|
       report = reports.find { |r| r[:id] == agent.id }
-      [agent.name] + generate_readable_report_metrics(report)
+      [
+        agent.name,
+        report[:conversations_count],
+        Reports::TimeFormatPresenter.new(report[:avg_first_response_time]).format,
+        Reports::TimeFormatPresenter.new(report[:avg_resolution_time]).format,
+        report[:reply_timeout_count],
+        Reports::TimeFormatPresenter.new(report[:avg_reply_time]).format,
+        report[:resolved_conversations_count]
+      ]
     end
   end
 
