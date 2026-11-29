@@ -1,5 +1,7 @@
 class AgentStatusSegments::Recorder
   OFFLINE_GRACE = ENV.fetch('AGENT_STATUS_OFFLINE_GRACE', 90).to_i.seconds
+  # Short TTL bounds any residual cache/DB divergence (e.g. a rollback after the SET).
+  CACHE_TTL = 2.minutes
 
   class << self
     def present?(account_id, user_id)
@@ -13,16 +15,19 @@ class AgentStatusSegments::Recorder
       status = status.to_s
       return if Redis::Alfred.get(cache_key(account_id, user_id)) == status
 
+      # The cache is written while the row lock is held so cache writes stay ordered with the DB writes they describe.
       AgentStatusSegment.transaction do
         open_segment = AgentStatusSegment.open.lock.find_by(account_id: account_id, user_id: user_id)
-        next if open_segment&.status == status
-
-        open_segment&.update!(ended_at: [at, open_segment.started_at].max)
-        AgentStatusSegment.create!(account_id: account_id, user_id: user_id, status: status,
-                                   started_at: [at, open_segment&.started_at].compact.max)
+        if open_segment&.status != status
+          open_segment&.update!(ended_at: [at, open_segment.started_at].max)
+          AgentStatusSegment.create!(account_id: account_id, user_id: user_id, status: status,
+                                     started_at: [at, open_segment&.started_at].compact.max)
+        end
+        Redis::Alfred.set(cache_key(account_id, user_id), status, ex: CACHE_TTL)
       end
-      Redis::Alfred.set(cache_key(account_id, user_id), status, ex: 1.day)
     rescue ActiveRecord::RecordNotUnique
+      # A concurrent caller opened the segment first. If it recorded a different status, the next ping or sweep
+      # corrects it because the cache then differs from the real status.
       nil
     end
 
@@ -30,8 +35,8 @@ class AgentStatusSegments::Recorder
       AgentStatusSegment.transaction do
         open_segment = AgentStatusSegment.open.lock.find_by(account_id: account_id, user_id: user_id)
         open_segment&.update!(ended_at: [at, open_segment.started_at].max)
+        Redis::Alfred.delete(cache_key(account_id, user_id))
       end
-      Redis::Alfred.delete(cache_key(account_id, user_id))
     end
 
     private
