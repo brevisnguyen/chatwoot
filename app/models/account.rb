@@ -38,6 +38,7 @@ class Account < ApplicationRecord
     check_for_column: false
   }.freeze
   SUSPENSION_CATEGORIES = %w[spam non_payment other].freeze
+  REPLY_TIMEOUT_DEFAULTS = { threshold: 120, flag_rate: 10, flag_min_count: 3 }.freeze
 
   attr_accessor :suspension_category, :suspension_reason
 
@@ -56,6 +57,7 @@ class Account < ApplicationRecord
 
   store_accessor :settings, :audio_transcriptions, :auto_resolve_label
   store_accessor :settings, :message_retention_after
+  store_accessor :settings, :reply_timeout_threshold, :reply_timeout_flag_rate, :reply_timeout_flag_min_count
   store_accessor :settings, :captain_models, :captain_features
   store_accessor :settings, :reporting_timezone
   store_accessor :settings, :keep_pending_on_bot_failure
@@ -117,6 +119,14 @@ class Account < ApplicationRecord
   after_create_commit :notify_creation
   after_update_commit :clear_unread_conversation_counts_cache, if: :saved_change_to_feature_conversation_unread_counts?
   after_destroy :remove_account_sequences
+
+  def reply_timeout_config
+    {
+      threshold: reply_timeout_threshold || REPLY_TIMEOUT_DEFAULTS[:threshold],
+      flag_rate: reply_timeout_flag_rate || REPLY_TIMEOUT_DEFAULTS[:flag_rate],
+      flag_min_count: reply_timeout_flag_min_count || REPLY_TIMEOUT_DEFAULTS[:flag_min_count]
+    }
+  end
 
   def agents
     users.where(account_users: { role: :agent })
