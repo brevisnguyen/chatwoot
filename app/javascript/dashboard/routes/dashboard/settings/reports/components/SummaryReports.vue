@@ -44,6 +44,7 @@ const businessHours = ref(false);
 import { useI18n } from 'vue-i18n';
 import SummaryReportLink from './SummaryReportLink.vue';
 import AgentReplyTimeoutCell from './AgentReplyTimeoutCell.vue';
+import AgentStatusTimeCell from './AgentStatusTimeCell.vue';
 
 const flagMap = {
   agent: 'isFetchingAgentSummaryReports',
@@ -106,6 +107,21 @@ const columns = computed(() => [
             })
         : defaulSpanRender,
   }),
+  ...(props.type === 'agent'
+    ? [
+        columnHelper.display({
+          id: 'statusTime',
+          header: t('SUMMARY_REPORTS.STATUS_TIME'),
+          width: 260,
+          cell: cellProps =>
+            h(AgentStatusTimeCell, {
+              online: cellProps.row.original.onlineTime,
+              busy: cellProps.row.original.busyTime,
+              offline: cellProps.row.original.offlineTime,
+            }),
+        }),
+      ]
+    : []),
   columnHelper.accessor('resolutionsCount', {
     header: t('SUMMARY_REPORTS.RESOLUTION_COUNT'),
     width: 200,
@@ -128,6 +144,9 @@ const tableData = computed(() =>
       resolvedConversationsCount,
       replyTimeoutCount,
       replyTimeoutFlagged,
+      onlineTime,
+      busyTime,
+      offlineTime,
     } = rowMetrics;
     return {
       id: row.id,
@@ -139,6 +158,9 @@ const tableData = computed(() =>
       avgReplyTime: renderAvgTime(avgReplyTime),
       replyTimeoutCount: replyTimeoutCount ?? 0,
       replyTimeoutFlagged: !!replyTimeoutFlagged,
+      onlineTime: onlineTime ?? 0,
+      busyTime: busyTime ?? 0,
+      offlineTime: offlineTime ?? 0,
       avgResolutionTime: renderAvgTime(avgResolutionTime),
       resolutionsCount: renderCount(resolvedConversationsCount),
     };

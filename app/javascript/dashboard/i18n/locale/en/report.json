@@ -667,6 +667,12 @@
     "RESOLUTION_COUNT": "Resolution Count",
     "CONVERSATIONS": "No. of conversations",
     "REPLY_TIMEOUTS": "{count} timeouts",
-    "REPLY_TIMEOUT_FLAG": "Over {rate}% of replies took longer than {threshold}"
+    "REPLY_TIMEOUT_FLAG": "Over {rate}% of replies took longer than {threshold}",
+    "STATUS_TIME": "Status time",
+    "STATUS": {
+      "ONLINE": "Online",
+      "BUSY": "Busy",
+      "OFFLINE": "Offline"
+    }
   }
 }
