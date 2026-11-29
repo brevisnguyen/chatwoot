@@ -665,6 +665,8 @@
     "AVG_FIRST_RESPONSE_TIME": "Avg. First Response Time",
     "AVG_REPLY_TIME": "Avg. Customer Waiting Time",
     "RESOLUTION_COUNT": "Resolution Count",
-    "CONVERSATIONS": "No. of conversations"
+    "CONVERSATIONS": "No. of conversations",
+    "REPLY_TIMEOUTS": "{count} timeouts",
+    "REPLY_TIMEOUT_FLAG": "Over {rate}% of replies took longer than {threshold}"
   }
 }
