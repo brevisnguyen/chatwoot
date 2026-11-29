@@ -10,11 +10,13 @@ class AgentStatusSegments::Report
   end
 
   def timeline(user_id)
-    overlapping.where(user_id: user_id).order(:started_at).pluck(:status, :started_at, :ended_at).map do |status, started_at, ended_at|
+    segments = overlapping.where(user_id: user_id).order(:started_at).pluck(:status, :started_at, :ended_at).map do |status, started_at, ended_at|
       started = [started_at.to_i, range.begin.to_i].max
       ended = [(ended_at || Time.current).to_i, range.end.to_i].min
       { status: status, started_at: started, ended_at: ended, duration: ended - started }
     end
+    # A range reaching past now can include an open segment that has not started yet within it.
+    segments.select { |segment| segment[:duration].positive? }
   end
 
   private
@@ -26,7 +28,7 @@ class AgentStatusSegments::Report
 
   def clipped_seconds
     ActiveRecord::Base.sanitize_sql_array(
-      ['EXTRACT(EPOCH FROM LEAST(COALESCE(ended_at, now()), ?) - GREATEST(started_at, ?))', range.end, range.begin]
+      ['GREATEST(EXTRACT(EPOCH FROM LEAST(COALESCE(ended_at, now()), ?) - GREATEST(started_at, ?)), 0)', range.end, range.begin]
     )
   end
 end

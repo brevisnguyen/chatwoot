@@ -31,7 +31,7 @@ class V2::Reports::AgentSummaryBuilder < V2::Reports::BaseSummaryBuilder
   end
 
   def load_status_totals
-    @status_totals = AgentStatusSegments::Report.new(account: account, range: range).totals
+    @status_totals = range ? AgentStatusSegments::Report.new(account: account, range: range).totals : {}
   end
 
   def reply_timeout_flagged?(count, timeouts)

@@ -17,8 +17,9 @@
 #  index_agent_status_segments_one_open_per_user           (account_id,user_id) UNIQUE WHERE (ended_at IS NULL)
 #
 class AgentStatusSegment < ApplicationRecord
-  belongs_to :account
-  belongs_to :user
+  # Optional: segments are removed with their account/user, and closing one must not fail after the user row is gone.
+  belongs_to :account, optional: true
+  belongs_to :user, optional: true
 
   # Same values as AccountUser.availability
   enum status: { online: 0, offline: 1, busy: 2 }
