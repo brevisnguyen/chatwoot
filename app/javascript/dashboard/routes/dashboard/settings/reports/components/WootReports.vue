@@ -6,6 +6,7 @@ import ReportContainer from '../ReportContainer.vue';
 import { GROUP_BY_FILTER } from '../constants';
 import { generateFileName } from '../../../../../helper/downloadHelper';
 import ReportHeader from './ReportHeader.vue';
+import AgentStatusTimeline from './AgentStatusTimeline.vue';
 
 export default {
   components: {
@@ -13,6 +14,7 @@ export default {
     V4Button,
     ReportFilters,
     ReportContainer,
+    AgentStatusTimeline,
   },
   props: {
     type: {
@@ -188,6 +190,13 @@ export default {
     :to="to"
     :report-type="type"
     :selected-item-id="selectedFilterId"
+    :business-hours="businessHours"
+  />
+  <AgentStatusTimeline
+    v-if="isAgentType && selectedFilterId"
+    :agent-id="selectedFilterId"
+    :from="from"
+    :to="to"
     :business-hours="businessHours"
   />
 </template>

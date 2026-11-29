@@ -97,6 +97,12 @@ class ReportsAPI extends ApiClient {
     });
   }
 
+  getAgentStatusTimeline({ userId, from: since, to: until }) {
+    return axios.get(`${this.url}/agent_status_timeline`, {
+      params: { user_id: userId, since, until },
+    });
+  }
+
   getConversationsSummaryReports({ from: since, to: until, businessHours }) {
     return axios.get(`${this.url}/conversations_summary`, {
       params: { since, until, business_hours: businessHours },

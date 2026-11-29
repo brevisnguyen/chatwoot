@@ -153,6 +153,11 @@
     "NO_ENOUGH_DATA": "We've not received enough data points to generate report, Please try again later.",
     "DOWNLOAD_AGENT_REPORTS": "Download agent reports",
     "FILTER_DROPDOWN_LABEL": "Select Agent",
+    "STATUS_TIMELINE": {
+      "TITLE": "Status timeline",
+      "EMPTY": "No status changes recorded for this period",
+      "TOOLTIP": "{status}: {from} – {to} ({duration})"
+    },
     "FILTERS": {
       "INPUT_PLACEHOLDER": {
         "AGENTS": "Search agents"
