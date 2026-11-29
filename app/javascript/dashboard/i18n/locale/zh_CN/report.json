@@ -159,6 +159,11 @@
     "NO_ENOUGH_DATA": "我们没有收到足够的数据点来生成报告，请稍后再试。",
     "DOWNLOAD_AGENT_REPORTS": "下载客服报表",
     "FILTER_DROPDOWN_LABEL": "选择客服",
+    "STATUS_TIMELINE": {
+      "TITLE": "状态时间线",
+      "EMPTY": "此期间没有状态变化记录",
+      "TOOLTIP": "{status}：{from} – {to}（{duration}）"
+    },
     "FILTERS": {
       "INPUT_PLACEHOLDER": {
         "AGENTS": "搜索客服代表"
@@ -672,6 +677,13 @@
     "AVG_REPLY_TIME": "平均客户等待时间",
     "RESOLUTION_COUNT": "已解决的数量",
     "CONVERSATIONS": "会话数量",
-    "REPLY_TIMEOUTS": "{count} 次超时"
+    "REPLY_TIMEOUTS": "{count} 次超时",
+    "REPLY_TIMEOUT_FLAG": "超过 {rate}% 的回复耗时超过 {threshold}",
+    "STATUS_TIME": "状态时长",
+    "STATUS": {
+      "ONLINE": "在线",
+      "BUSY": "忙碌中",
+      "OFFLINE": "离线"
+    }
   }
 }

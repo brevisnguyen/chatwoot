@@ -10,7 +10,7 @@ import {
   CategoryScale,
   LinearScale,
 } from 'chart.js';
-import { format, fromUnixTime } from 'date-fns';
+import { fromUnixTime } from 'date-fns';
 import { useDurationFormat } from 'dashboard/composables/useDurationFormat';
 import { useAlert } from 'dashboard/composables';
 import { useStore, useMapGetter } from 'dashboard/composables/store';
@@ -18,6 +18,7 @@ import ReportsAPI from 'dashboard/api/reports';
 import AgentReplyTimeoutCell from './AgentReplyTimeoutCell.vue';
 import AgentStatusTimeCell from './AgentStatusTimeCell.vue';
 import { splitSegmentsByDay } from '../helpers/agentStatusTimeline';
+import { useLocale } from 'shared/composables/useLocale';
 
 const props = defineProps({
   agentId: { type: Number, default: null },
@@ -30,6 +31,7 @@ ChartJS.register(Tooltip, Legend, BarElement, CategoryScale, LinearScale);
 
 const { t } = useI18n();
 const { formatDuration } = useDurationFormat();
+const { resolvedLocale } = useLocale();
 const store = useStore();
 
 const agentSummaries = useMapGetter('summaryReports/getAgentSummaryReports');
@@ -95,7 +97,13 @@ const tokenColor = token =>
   `rgb(${getComputedStyle(document.body).getPropertyValue(token).trim()})`;
 
 const timeline = computed(() =>
-  splitSegmentsByDay(segments.value, props.from, props.to)
+  splitSegmentsByDay(segments.value, props.from, props.to, day =>
+    new Intl.DateTimeFormat(resolvedLocale.value, {
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric',
+    }).format(day)
+  )
 );
 
 const chartData = computed(() => ({
@@ -111,7 +119,13 @@ const chartData = computed(() => ({
 }));
 
 const formatTimestamp = timestamp =>
-  format(fromUnixTime(timestamp), 'dd MMM HH:mm');
+  new Intl.DateTimeFormat(resolvedLocale.value, {
+    day: '2-digit',
+    month: 'short',
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+  }).format(fromUnixTime(timestamp));
 
 const chartOptions = computed(() => ({
   indexAxis: 'y',

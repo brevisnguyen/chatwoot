@@ -210,6 +210,10 @@ zh_TW:
       avg_resolution_time: 平均解決時間
       resolution_count: 已解決的數量
       avg_customer_waiting_time: 平均客戶等待時間
+      reply_timeouts: 回覆逾時次數
+      online_time: 上線時長
+      busy_time: 忙碌時長
+      offline_time: 離線時長
     inbox_csv:
       inbox_name: 收件匣名稱
       inbox_type: 收件匣類型

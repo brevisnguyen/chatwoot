@@ -159,6 +159,11 @@
     "NO_ENOUGH_DATA": "Chúng tôi không nhận được đủ điểm dữ liệu để tạo báo cáo, Vui lòng thử lại sau.",
     "DOWNLOAD_AGENT_REPORTS": "Tải xuống báo cáo đại lý",
     "FILTER_DROPDOWN_LABEL": "Chọn đại lý",
+    "STATUS_TIMELINE": {
+      "TITLE": "Dòng thời gian trạng thái",
+      "EMPTY": "Không có thay đổi trạng thái nào trong khoảng thời gian này",
+      "TOOLTIP": "{status}: {from} – {to} ({duration})"
+    },
     "FILTERS": {
       "INPUT_PLACEHOLDER": {
         "AGENTS": "Tìm kiếm nhân viên"
@@ -672,6 +677,13 @@
     "AVG_REPLY_TIME": "Avg. Customer Waiting Time",
     "RESOLUTION_COUNT": "Số lượng giải quyết",
     "CONVERSATIONS": "Số hội thoại",
-    "REPLY_TIMEOUTS": "{count} lần quá hạn"
+    "REPLY_TIMEOUTS": "{count} lần quá hạn",
+    "REPLY_TIMEOUT_FLAG": "Hơn {rate}% số lần trả lời mất lâu hơn {threshold}",
+    "STATUS_TIME": "Thời gian trạng thái",
+    "STATUS": {
+      "ONLINE": "Trực Tuyến",
+      "BUSY": "Bận",
+      "OFFLINE": "Không Trực Tuyến"
+    }
   }
 }

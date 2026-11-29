@@ -159,6 +159,11 @@
     "NO_ENOUGH_DATA": "我們尚未收到足夠的資料來產生報表，請稍後再試。",
     "DOWNLOAD_AGENT_REPORTS": "下載客服報表",
     "FILTER_DROPDOWN_LABEL": "選擇客服",
+    "STATUS_TIMELINE": {
+      "TITLE": "狀態時間軸",
+      "EMPTY": "此期間沒有狀態變更紀錄",
+      "TOOLTIP": "{status}：{from} – {to}（{duration}）"
+    },
     "FILTERS": {
       "INPUT_PLACEHOLDER": {
         "AGENTS": "搜尋客服"
@@ -672,6 +677,13 @@
     "AVG_REPLY_TIME": "平均客戶等待時間",
     "RESOLUTION_COUNT": "已解決數量",
     "CONVERSATIONS": "對話數量",
-    "REPLY_TIMEOUTS": "{count} 次逾時"
+    "REPLY_TIMEOUTS": "{count} 次逾時",
+    "REPLY_TIMEOUT_FLAG": "超過 {rate}% 的回覆耗時超過 {threshold}",
+    "STATUS_TIME": "狀態時長",
+    "STATUS": {
+      "ONLINE": "上線",
+      "BUSY": "忙碌",
+      "OFFLINE": "離線"
+    }
   }
 }

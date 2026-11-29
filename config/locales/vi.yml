@@ -210,6 +210,10 @@ vi:
       avg_resolution_time: Avg resolution time
       resolution_count: Số lượng giải quyết
       avg_customer_waiting_time: Avg customer waiting time
+      reply_timeouts: Số lần quá hạn
+      online_time: Thời gian trực tuyến
+      busy_time: Thời gian bận
+      offline_time: Thời gian không trực tuyến
     inbox_csv:
       inbox_name: Tên kênh
       inbox_type: Kiểu kênh

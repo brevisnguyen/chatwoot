@@ -10,7 +10,12 @@ const SECONDS_PER_HOUR = 3600;
 
 // Splits status segments (unix seconds) into one bar per local day in [from, to).
 // Each bar keeps the original segment for tooltips; x is [startHour, endHour] of that day.
-export const splitSegmentsByDay = (segments, from, to) => {
+export const splitSegmentsByDay = (
+  segments,
+  from,
+  to,
+  formatLabel = day => format(day, 'dd MMM yyyy')
+) => {
   const days = [];
   for (
     let day = startOfDay(fromUnixTime(from));
@@ -20,7 +25,7 @@ export const splitSegmentsByDay = (segments, from, to) => {
     days.push({
       start: getUnixTime(day),
       end: getUnixTime(addDays(day, 1)),
-      label: format(day, 'dd MMM yyyy'),
+      label: formatLabel(day),
     });
   }
 

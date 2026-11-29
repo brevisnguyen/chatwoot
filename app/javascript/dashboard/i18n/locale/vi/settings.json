@@ -722,6 +722,28 @@
         "ERROR": "Không thể cập nhật cài đặt lưu trữ tin nhắn, vui lòng thử lại"
       }
     },
+    "REPLY_TIMEOUT": {
+      "TITLE": "Trả lời quá hạn",
+      "NOTE": "Một lần trả lời bị tính là quá hạn khi khách hàng phải chờ lâu hơn ngưỡng. Tổng đài viên bị gắn cờ khi tỷ lệ quá hạn đạt mức gắn cờ và có ít nhất số lần quá hạn tối thiểu.",
+      "THRESHOLD": {
+        "LABEL": "Ngưỡng quá hạn (giây)",
+        "HELP": "Từ 1 đến 86400 giây. Để trống để dùng mặc định 120."
+      },
+      "FLAG_RATE": {
+        "LABEL": "Tỷ lệ gắn cờ (%)",
+        "HELP": "Từ 1 đến 100. Để trống để dùng mặc định 10."
+      },
+      "MIN_COUNT": {
+        "LABEL": "Số lần quá hạn tối thiểu",
+        "HELP": "Tối thiểu 1. Để trống để dùng mặc định 3."
+      },
+      "UPDATE_BUTTON": "Cập nhật cài đặt trả lời quá hạn",
+      "VALIDATION_ERROR": "Nhập số nguyên trong khoảng cho phép cho từng trường",
+      "API": {
+        "SUCCESS": "Đã cập nhật cài đặt trả lời quá hạn",
+        "ERROR": "Không thể cập nhật cài đặt trả lời quá hạn, vui lòng thử lại"
+      }
+    },
     "REQUIRED_ATTRIBUTES": {
       "TITLE": "Attributes required on resolution",
       "DESCRIPTION": "When resolving a conversation, agents will be prompted to fill these attributes if they haven't yet.",
