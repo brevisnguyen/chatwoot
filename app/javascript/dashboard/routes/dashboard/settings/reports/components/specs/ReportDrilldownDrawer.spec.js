@@ -13,6 +13,12 @@ vi.mock('dashboard/api/reports', () => ({
 vi.mock('vue-i18n', () => ({
   useI18n: () => ({
     t: (key, params = {}) => {
+      if (key === 'REPORT.DURATION.MINUTE') {
+        return `${params.n} Min`;
+      }
+      if (key === 'REPORT.DURATION.SECOND') {
+        return `${params.n} Sec`;
+      }
       if (key === 'REPORT.DRILLDOWN.TITLE') {
         return `${params.metric} details`;
       }

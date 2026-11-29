@@ -144,6 +144,12 @@
     "PAGINATION": {
       "RESULTS": "Showing {start} to {end} of {total} results",
       "PER_PAGE_TEMPLATE": "{size} / page"
+    },
+    "DURATION": {
+      "DAY": "{n} ngày",
+      "HOUR": "{n} giờ",
+      "MINUTE": "{n} phút",
+      "SECOND": "{n} giây"
     }
   },
   "AGENT_REPORTS": {
@@ -665,6 +671,7 @@
     "AVG_FIRST_RESPONSE_TIME": "Avg. First Response Time",
     "AVG_REPLY_TIME": "Avg. Customer Waiting Time",
     "RESOLUTION_COUNT": "Số lượng giải quyết",
-    "CONVERSATIONS": "Số hội thoại"
+    "CONVERSATIONS": "Số hội thoại",
+    "REPLY_TIMEOUTS": "{count} lần quá hạn"
   }
 }

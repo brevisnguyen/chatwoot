@@ -1,7 +1,7 @@
 <script setup>
 import OverviewReportFilters from './OverviewReportFilters.vue';
 import Spinner from 'dashboard/components-next/spinner/Spinner.vue';
-import { formatTime } from '@chatwoot/utils';
+import { useDurationFormat } from 'dashboard/composables/useDurationFormat';
 import { useStore, useMapGetter } from 'dashboard/composables/store';
 import { useAlert } from 'dashboard/composables';
 import Table from 'dashboard/components/table/Table.vue';
@@ -63,6 +63,7 @@ const getMetrics = id =>
   reportMetrics.value.find(metrics => metrics.id === Number(id)) || {};
 const columnHelper = createColumnHelper();
 const { t } = useI18n();
+const { formatDuration } = useDurationFormat();
 
 const defaulSpanRender = cellProps =>
   h(
@@ -129,7 +130,7 @@ const columns = computed(() => [
   }),
 ]);
 
-const renderAvgTime = value => (value ? formatTime(value) : '--');
+const renderAvgTime = value => (value ? formatDuration(value) : '--');
 
 const renderCount = value => (value ? value.toLocaleString() : '--');
 

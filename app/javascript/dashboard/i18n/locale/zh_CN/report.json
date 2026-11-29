@@ -144,6 +144,12 @@
     "PAGINATION": {
       "RESULTS": "显示 {start} 到 {end} 条，共 {total} 条结果",
       "PER_PAGE_TEMPLATE": "{size} / page"
+    },
+    "DURATION": {
+      "DAY": "{n} 天",
+      "HOUR": "{n} 小时",
+      "MINUTE": "{n} 分",
+      "SECOND": "{n} 秒"
     }
   },
   "AGENT_REPORTS": {
@@ -665,6 +671,7 @@
     "AVG_FIRST_RESPONSE_TIME": "平均首次响应时间",
     "AVG_REPLY_TIME": "平均客户等待时间",
     "RESOLUTION_COUNT": "已解决的数量",
-    "CONVERSATIONS": "会话数量"
+    "CONVERSATIONS": "会话数量",
+    "REPLY_TIMEOUTS": "{count} 次超时"
   }
 }

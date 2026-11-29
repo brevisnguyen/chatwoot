@@ -144,6 +144,12 @@
     "PAGINATION": {
       "RESULTS": "Showing {start} to {end} of {total} results",
       "PER_PAGE_TEMPLATE": "{size} / page"
+    },
+    "DURATION": {
+      "DAY": "{n} Day",
+      "HOUR": "{n} Hr",
+      "MINUTE": "{n} Min",
+      "SECOND": "{n} Sec"
     }
   },
   "AGENT_REPORTS": {
@@ -671,7 +677,7 @@
     "AVG_REPLY_TIME": "Avg. Customer Waiting Time",
     "RESOLUTION_COUNT": "Resolution Count",
     "CONVERSATIONS": "No. of conversations",
-    "REPLY_TIMEOUTS": "{count} timeouts",
+    "REPLY_TIMEOUTS": "{count} timeout | {count} timeouts",
     "REPLY_TIMEOUT_FLAG": "Over {rate}% of replies took longer than {threshold}",
     "STATUS_TIME": "Status time",
     "STATUS": {

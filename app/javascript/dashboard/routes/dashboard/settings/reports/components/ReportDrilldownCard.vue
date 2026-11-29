@@ -2,7 +2,7 @@
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRoute } from 'vue-router';
-import { formatTime } from '@chatwoot/utils';
+import { useDurationFormat } from 'dashboard/composables/useDurationFormat';
 import Icon from 'dashboard/components-next/icon/Icon.vue';
 import TimeAgo from 'dashboard/components/ui/TimeAgo.vue';
 import { frontendURL, conversationUrl } from 'dashboard/helper/URLHelper';
@@ -21,6 +21,7 @@ const props = defineProps({
 });
 
 const { t } = useI18n();
+const { formatDuration } = useDurationFormat();
 const route = useRoute();
 const { resolvedLocale } = useLocale();
 
@@ -52,7 +53,7 @@ const metricValue = computed(() => {
   const value = props.record.metric_value;
   if (value === null || value === undefined) return '';
 
-  return formatTime(value) || `${value}`;
+  return formatDuration(value) || `${value}`;
 });
 
 const previewText = computed(() => {

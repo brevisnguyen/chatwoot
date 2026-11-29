@@ -2,7 +2,7 @@
 import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue';
 import { useEventListener } from '@vueuse/core';
 import { useI18n } from 'vue-i18n';
-import { formatTime } from '@chatwoot/utils';
+import { useDurationFormat } from 'dashboard/composables/useDurationFormat';
 import Button from 'dashboard/components-next/button/Button.vue';
 import Spinner from 'dashboard/components-next/spinner/Spinner.vue';
 import TeleportWithDirection from 'dashboard/components-next/TeleportWithDirection.vue';
@@ -30,6 +30,7 @@ const props = defineProps({
 const emit = defineEmits(['close', 'navigate']);
 
 const { t } = useI18n();
+const { formatDuration } = useDurationFormat();
 const drawerRef = ref(null);
 const {
   records,
@@ -54,7 +55,7 @@ const bucketValue = computed(() => {
   if (props.bucketValue === null) return '';
 
   return props.isAverageMetric
-    ? formatTime(props.bucketValue)
+    ? formatDuration(props.bucketValue)
     : `${props.bucketValue}`;
 });
 

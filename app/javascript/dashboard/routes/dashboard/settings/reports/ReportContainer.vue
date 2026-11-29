@@ -3,7 +3,7 @@ import { mapGetters } from 'vuex';
 import { useReportMetrics } from 'dashboard/composables/useReportMetrics';
 import { GROUP_BY_FILTER, METRIC_CHART } from './constants';
 import fromUnixTime from 'date-fns/fromUnixTime';
-import { formatTime } from '@chatwoot/utils';
+import { useDurationFormat } from 'dashboard/composables/useDurationFormat';
 import { useAlert } from 'dashboard/composables';
 import { localizedDateLabel } from 'shared/helpers/timeHelper';
 import { useLocale } from 'shared/composables/useLocale';
@@ -64,7 +64,13 @@ export default {
       props.accountSummaryKey
     );
     const { resolvedLocale } = useLocale();
-    return { calculateTrend, isAverageMetricType, resolvedLocale };
+    const { formatDuration } = useDurationFormat();
+    return {
+      calculateTrend,
+      isAverageMetricType,
+      resolvedLocale,
+      formatDuration,
+    };
   },
   data() {
     return {
@@ -181,7 +187,7 @@ export default {
             callbacks: {
               label: ({ raw, dataIndex }) => {
                 return this.$t(metric.TOOLTIP_TEXT, {
-                  metricValue: formatTime(raw || 0),
+                  metricValue: this.formatDuration(raw || 0),
                   conversationCount:
                     this.accountReport.data[metric.KEY][dataIndex]?.count || 0,
                 });

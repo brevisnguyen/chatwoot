@@ -1,7 +1,7 @@
 <script setup>
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { formatTime } from '@chatwoot/utils';
+import { useDurationFormat } from 'dashboard/composables/useDurationFormat';
 import { useAccount } from 'dashboard/composables/useAccount';
 
 const props = defineProps({
@@ -11,18 +11,19 @@ const props = defineProps({
 });
 
 const { t } = useI18n();
+const { formatDuration } = useDurationFormat();
 const { currentAccount } = useAccount();
 
 const label = computed(
   () =>
-    `${t('SUMMARY_REPORTS.REPLY_TIMEOUTS', { count: props.count })} - ${props.avg}`
+    `${t('SUMMARY_REPORTS.REPLY_TIMEOUTS', { count: props.count }, props.count)} - ${props.avg}`
 );
 
 const flagTooltip = computed(() => {
   const settings = currentAccount.value?.settings || {};
   return t('SUMMARY_REPORTS.REPLY_TIMEOUT_FLAG', {
     rate: settings.reply_timeout_flag_rate ?? 10,
-    threshold: formatTime(settings.reply_timeout_threshold ?? 120),
+    threshold: formatDuration(settings.reply_timeout_threshold ?? 120),
   });
 });
 </script>

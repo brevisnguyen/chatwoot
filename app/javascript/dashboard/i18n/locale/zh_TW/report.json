@@ -144,6 +144,12 @@
     "PAGINATION": {
       "RESULTS": "顯示第 {start} 至 {end} 筆，共 {total} 筆結果",
       "PER_PAGE_TEMPLATE": "{size} / 頁"
+    },
+    "DURATION": {
+      "DAY": "{n} 天",
+      "HOUR": "{n} 小時",
+      "MINUTE": "{n} 分",
+      "SECOND": "{n} 秒"
     }
   },
   "AGENT_REPORTS": {
@@ -665,6 +671,7 @@
     "AVG_FIRST_RESPONSE_TIME": "平均首次回應時間",
     "AVG_REPLY_TIME": "平均客戶等待時間",
     "RESOLUTION_COUNT": "已解決數量",
-    "CONVERSATIONS": "對話數量"
+    "CONVERSATIONS": "對話數量",
+    "REPLY_TIMEOUTS": "{count} 次逾時"
   }
 }

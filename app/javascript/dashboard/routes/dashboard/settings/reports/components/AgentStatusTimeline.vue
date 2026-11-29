@@ -11,7 +11,7 @@ import {
   LinearScale,
 } from 'chart.js';
 import { format, fromUnixTime } from 'date-fns';
-import { formatTime } from '@chatwoot/utils';
+import { useDurationFormat } from 'dashboard/composables/useDurationFormat';
 import { useAlert } from 'dashboard/composables';
 import { useStore, useMapGetter } from 'dashboard/composables/store';
 import ReportsAPI from 'dashboard/api/reports';
@@ -29,6 +29,7 @@ const props = defineProps({
 ChartJS.register(Tooltip, Legend, BarElement, CategoryScale, LinearScale);
 
 const { t } = useI18n();
+const { formatDuration } = useDurationFormat();
 const store = useStore();
 
 const agentSummaries = useMapGetter('summaryReports/getAgentSummaryReports');
@@ -37,7 +38,7 @@ const summary = computed(
 );
 
 const avgReplyTime = computed(() =>
-  summary.value.avgReplyTime ? formatTime(summary.value.avgReplyTime) : '--'
+  summary.value.avgReplyTime ? formatDuration(summary.value.avgReplyTime) : '--'
 );
 
 const segments = ref([]);
@@ -127,7 +128,7 @@ const chartOptions = computed(() => ({
             status: context.dataset.label,
             from: formatTimestamp(segment.started_at),
             to: formatTimestamp(segment.ended_at),
-            duration: formatTime(segment.duration),
+            duration: formatDuration(segment.duration),
           });
         },
       },

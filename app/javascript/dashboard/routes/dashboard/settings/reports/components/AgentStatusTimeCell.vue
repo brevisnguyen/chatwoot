@@ -1,7 +1,7 @@
 <script setup>
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { formatTime } from '@chatwoot/utils';
+import { useDurationFormat } from 'dashboard/composables/useDurationFormat';
 
 const props = defineProps({
   online: { type: Number, default: 0 },
@@ -10,6 +10,7 @@ const props = defineProps({
 });
 
 const { t } = useI18n();
+const { formatDuration } = useDurationFormat();
 
 const items = computed(() => [
   {
@@ -42,7 +43,7 @@ const items = computed(() => [
       class="inline-flex items-center gap-1.5 whitespace-nowrap"
     >
       <span class="size-2 rounded-full shrink-0" :class="item.dot" />
-      <span>{{ item.seconds ? formatTime(item.seconds) : '--' }}</span>
+      <span>{{ item.seconds ? formatDuration(item.seconds) : '--' }}</span>
     </span>
   </div>
 </template>
