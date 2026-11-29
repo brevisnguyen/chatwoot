@@ -727,6 +727,28 @@
         "ERROR": "Could not update message retention settings, please try again"
       }
     },
+    "REPLY_TIMEOUT": {
+      "TITLE": "Reply timeouts",
+      "NOTE": "A reply counts as a timeout when the customer waited longer than the threshold. Agents are flagged when their timeout rate reaches the flag rate and they have at least the minimum number of timeouts.",
+      "THRESHOLD": {
+        "LABEL": "Timeout threshold (seconds)",
+        "HELP": "Between 1 and 86400 seconds. Leave empty to use the default of 120."
+      },
+      "FLAG_RATE": {
+        "LABEL": "Flag rate (%)",
+        "HELP": "Between 1 and 100. Leave empty to use the default of 10."
+      },
+      "MIN_COUNT": {
+        "LABEL": "Minimum timeouts",
+        "HELP": "At least 1. Leave empty to use the default of 3."
+      },
+      "UPDATE_BUTTON": "Update reply timeout settings",
+      "VALIDATION_ERROR": "Enter whole numbers within the allowed range for each field",
+      "API": {
+        "SUCCESS": "Reply timeout settings updated successfully",
+        "ERROR": "Could not update reply timeout settings, please try again"
+      }
+    },
     "REQUIRED_ATTRIBUTES": {
       "TITLE": "Attributes required on resolution",
       "DESCRIPTION": "When resolving a conversation, agents will be prompted to fill these attributes if they haven't yet.",

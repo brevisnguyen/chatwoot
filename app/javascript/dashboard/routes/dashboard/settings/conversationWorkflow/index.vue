@@ -8,6 +8,7 @@ import SettingsLayout from '../SettingsLayout.vue';
 import ConversationRequiredAttributes from 'dashboard/components-next/ConversationWorkflow/ConversationRequiredAttributes.vue';
 import AutoResolve from 'dashboard/routes/dashboard/settings/account/components/AutoResolve.vue';
 import MessageRetention from 'dashboard/routes/dashboard/settings/account/components/MessageRetention.vue';
+import ReplyTimeoutSettings from 'dashboard/routes/dashboard/settings/account/components/ReplyTimeoutSettings.vue';
 
 const { accountId } = useAccount();
 const isFeatureEnabledonAccount = useMapGetter(
@@ -43,6 +44,7 @@ const showRequiredAttributes = computed(() => {
       <div class="flex flex-col gap-6 mt-4">
         <AutoResolve v-if="showAutoResolutionConfig" />
         <MessageRetention />
+        <ReplyTimeoutSettings />
         <ConversationRequiredAttributes :is-enabled="showRequiredAttributes" />
       </div>
     </template>
