@@ -24,6 +24,7 @@ class Internal::RemoveExpiredMessagesService
     return 0 if retention < MINIMUM_RETENTION_MINUTES
 
     cutoff = retention.minutes.ago
+    AgentStatusSegment.where(account_id: account.id).where('ended_at < ?', cutoff).in_batches(of: BATCH_SIZE).delete_all
     deleted_count = 0
     deleted_ids = []
 
