@@ -11,9 +11,9 @@ class AgentStatusSegments::Report
 
   def timeline(user_id)
     overlapping.where(user_id: user_id).order(:started_at).pluck(:status, :started_at, :ended_at).map do |status, started_at, ended_at|
-      started = [started_at, range.begin].max
-      ended = [ended_at || Time.current, range.end].min
-      { status: status, started_at: started.to_i, ended_at: ended.to_i, duration: (ended - started).to_i }
+      started = [started_at.to_i, range.begin.to_i].max
+      ended = [(ended_at || Time.current).to_i, range.end.to_i].min
+      { status: status, started_at: started, ended_at: ended, duration: ended - started }
     end
   end
 
