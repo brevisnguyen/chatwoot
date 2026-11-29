@@ -62,6 +62,8 @@ module Redis::RedisKeys
   ONLINE_PRESENCE_CONTACTS = 'ONLINE_PRESENCE::%<account_id>d::CONTACTS'.freeze
   # sorted set storing online presense of account users
   ONLINE_PRESENCE_USERS = 'ONLINE_PRESENCE::%<account_id>d::USERS'.freeze
+  # current effective status of an agent, mirrors the open agent_status_segments row
+  AGENT_STATUS_SEGMENT = 'AGENT_STATUS_SEGMENT::%<account_id>d::%<user_id>d'.freeze
 
   ## Authorization Status Keys
   # Used to track token expiry and such issues for facebook slack integrations etc

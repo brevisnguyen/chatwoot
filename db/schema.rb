@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2026_07_24_000100) do
+ActiveRecord::Schema[7.1].define(version: 2026_11_29_000000) do
   # These extensions should be enabled to support this database
   enable_extension "pg_stat_statements"
   enable_extension "pg_trgm"
@@ -169,6 +169,18 @@ ActiveRecord::Schema[7.1].define(version: 2026_07_24_000100) do
     t.index ["account_id"], name: "index_agent_sessions_on_account_id"
     t.index ["assistant_id"], name: "index_agent_sessions_on_assistant_id"
     t.index ["user_id"], name: "index_agent_sessions_on_user_id"
+  end
+
+  create_table "agent_status_segments", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.bigint "user_id", null: false
+    t.integer "status", null: false
+    t.datetime "started_at", null: false
+    t.datetime "ended_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id", "user_id", "started_at"], name: "index_agent_status_segments_on_account_user_started_at"
+    t.index ["account_id", "user_id"], name: "index_agent_status_segments_one_open_per_user", unique: true, where: "(ended_at IS NULL)"
   end
 
   create_table "applied_slas", force: :cascade do |t|
