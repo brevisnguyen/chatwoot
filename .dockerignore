@@ -15,3 +15,13 @@ vendor/bundle
 .DS_Store
 *.swp
 *~
+
+# Host-only data: mounted at runtime or kept as backups, never baked into the image
+uploads
+*.tgz
+*.tar
+*.tar.gz
+*.zip
+*.dump
+*.sql
+*.sql.gz
