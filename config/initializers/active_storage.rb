@@ -12,6 +12,38 @@ Rails.application.config.active_storage.content_types_allowed_inline += %w[
   audio/x-wav
 ]
 
+# Only thumbnail common web formats. The Rails default also includes TIFF, PSD,
+# BMP, ICO, AVIF and HEIC, which libvips hands to heavier loaders (ImageMagick
+# for PSD); a crafted file there pinned every CPU core inside Puma.
+Rails.application.config.active_storage.variable_content_types = %w[
+  image/png
+  image/jpeg
+  image/gif
+  image/webp
+]
+
+# Blobs from public direct uploads carry a client-declared content type, and
+# libvips picks its loader from the bytes, not that type. Check the real bytes
+# and the pixel count from the header before decoding anything.
+module ActiveStorageSafeImageTransformer
+  MAX_PIXELS = 100_000_000
+
+  private
+
+  def process(file, format:)
+    sniffed_type = File.open(file.path, 'rb') { |io| Marcel::Magic.by_magic(io)&.type }
+    unless ActiveStorage.variable_content_types.include?(sniffed_type)
+      raise ActiveStorage::InvariableError, "Refusing to transform #{sniffed_type || 'unknown'} content"
+    end
+
+    require 'vips' # image_processing loads ruby-vips lazily, on the first transform
+    image = Vips::Image.new_from_file(file.path)
+    raise ActiveStorage::InvariableError, "Refusing to transform #{image.width}x#{image.height} image" if image.width * image.height > MAX_PIXELS
+
+    super
+  end
+end
+
 module ActiveStorageDirectUploadMetadataFilter
   INTERNAL_METADATA_KEYS = %w[identified analyzed composed].freeze
 
@@ -51,4 +83,7 @@ Rails.application.config.to_prepare do
   end
 
   ActiveStorage::Streaming.prepend(ActiveStorageProxyRangeLimit) unless ActiveStorage::Streaming < ActiveStorageProxyRangeLimit
+
+  transformer = ActiveStorage::Transformers::ImageProcessingTransformer
+  transformer.prepend(ActiveStorageSafeImageTransformer) unless transformer < ActiveStorageSafeImageTransformer
 end

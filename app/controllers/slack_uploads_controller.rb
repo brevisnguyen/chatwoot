@@ -17,8 +17,7 @@ class SlackUploadsController < ApplicationController
   end
 
   def blob_url
-    # Only generate representations for images
-    if @blob.content_type.start_with?('image/')
+    if @blob.representable?
       url_for(@blob.representation(resize_to_fill: [250, nil]))
     else
       url_for(@blob)
