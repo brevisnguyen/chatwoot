@@ -5,6 +5,7 @@ import { IFrameHelper } from 'widget/helpers/utils';
 import { shouldTriggerMessageUpdateEvent } from './IframeEventHelper';
 import { CHATWOOT_ON_MESSAGE } from '../constants/sdkEvents';
 import { emitter } from '../../shared/helpers/mitt';
+import { rewriteAttachmentHost } from '../../shared/helpers/attachmentHost';
 
 const isMessageInActiveConversation = (getters, message) => {
   const { conversation_id: conversationId } = message;
@@ -29,6 +30,9 @@ class ActionCableConnector extends BaseActionCableConnector {
       'contact.merged': this.onContactMerge,
     };
   }
+
+  // eslint-disable-next-line class-methods-use-this
+  transformData = data => rewriteAttachmentHost(data);
 
   onDisconnected = () => {
     this.setLastMessageId();

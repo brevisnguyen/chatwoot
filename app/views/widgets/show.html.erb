@@ -7,6 +7,7 @@
     <script>
       window.chatwootWebChannel = {
         avatarUrl: '<%= @web_widget.inbox.avatar_url %>',
+        hostURL: '<%= ENV.fetch('FRONTEND_URL', '') %>',
         hasAConnectedAgentBot: '<%= @web_widget.inbox.agent_bot&.name %>',
         locale: '<%= @web_widget.account.locale %>',
         websiteName: '<%= Widget::BootstrapCipher.encrypt(@web_widget.inbox.name) %>',

@@ -16,6 +16,7 @@ import {
   isPhoneNumberValidWithDialCode,
 } from 'shared/helpers/Validators';
 import { decodeWebChannelTextFields } from '../widget/helpers/webChannelConfig';
+import { rewriteAttachmentHost } from '../shared/helpers/attachmentHost';
 
 const i18n = createI18n({
   legacy: false, // https://github.com/intlify/vue-i18n/issues/1902
@@ -54,6 +55,9 @@ window.addEventListener('vite:preloadError', () => {
 
 window.onload = async () => {
   await decodeWebChannelTextFields();
+  window.chatwootWebChannel.avatarUrl = rewriteAttachmentHost(
+    window.chatwootWebChannel.avatarUrl
+  );
   window.WOOT_WIDGET = app.mount('#app');
   window.actionCable = new ActionCableConnector(
     window.WOOT_WIDGET,

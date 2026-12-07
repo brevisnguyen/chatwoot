@@ -1,5 +1,5 @@
 import Auth from '../api/auth';
-import { rewriteAttachmentHost } from './attachmentHost';
+import { rewriteAttachmentHost } from 'shared/helpers/attachmentHost';
 
 const parseErrorCode = error => Promise.reject(error);
 
