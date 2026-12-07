@@ -106,6 +106,10 @@ export const IFrameHelper = {
       ) {
         return;
       }
+      const iframe = IFrameHelper.getAppFrame();
+      if (!iframe || e.source !== iframe.contentWindow) {
+        return;
+      }
       const message = JSON.parse(e.data.replace('chatwoot-widget:', ''));
       if (typeof IFrameHelper.events[message.event] === 'function') {
         IFrameHelper.events[message.event](message);
@@ -233,7 +237,8 @@ export const IFrameHelper = {
       onBubbleClick(bubbleState);
     },
 
-    popoutChatWindow: ({ baseUrl, websiteToken, locale }) => {
+    popoutChatWindow: ({ locale } = {}) => {
+      const { baseUrl, websiteToken } = window.$chatwoot;
       const cwCookie = Cookies.get('cw_conversation');
       window.$chatwoot.toggle('close');
       popoutChatWindow(baseUrl, websiteToken, locale, cwCookie);
