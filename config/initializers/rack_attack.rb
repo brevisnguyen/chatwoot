@@ -69,6 +69,14 @@ class Rack::Attack
       email = get_header('HTTP_EMAIL').presence if email.nil? && include_header
       email&.downcase&.gsub(/\s+/, '')
     end
+
+    # Key MFA attempts on the token's user: the JWT decoder accepts several encodings of one token.
+    def mfa_token_user_id
+      token = auth_param('mfa_token')
+      return if token.nil?
+
+      Mfa::TokenService.new(token: token).decode_token[:user_id]
+    end
   end
 
   ### Safelist IPs from Environment Variable ###
@@ -170,9 +178,12 @@ class Rack::Attack
     req.remote_ip if req.path_without_extensions == '/auth/sign_in' && req.post? && req.auth_param('mfa_token').present?
   end
 
+  throttle('mfa_login/user', limit: 10, period: 1.minute) do |req|
+    req.mfa_token_user_id if req.path_without_extensions == '/auth/sign_in' && req.post?
+  end
+
   throttle('mfa_login/token', limit: 10, period: 1.minute) do |req|
-    # Track by MFA token to prevent brute force on a specific token
-    req.auth_param('mfa_token') if req.path_without_extensions == '/auth/sign_in' && req.post?
+    req.auth_param('mfa_token') if req.path_without_extensions == '/auth/sign_in' && req.post? && req.mfa_token_user_id.nil?
   end
 
   ## Prevent Brute-Force Signup Attacks ###
