@@ -38,13 +38,19 @@ class Rack::Attack
       normalized_path == '/' ? normalized_path : normalized_path.sub(%r{/+\z}, '')
     end
 
-    # Rack's params skip JSON bodies, so fall back to ActionDispatch to read them
-    # (the SPA and mobile clients post JSON). nil for blank/non-string values so a
-    # throttle keyed on this skips rather than sharing one empty-string bucket, and
-    # fails open on unparseable input (the per-ip throttle still applies).
+    NON_STRING_EMAIL_KEY = 'non-string-email'.freeze
+
+    # Read params the way the controllers do (query string wins, JSON bodies included).
+    # nil for blank/non-string values so a throttle keyed on this skips rather than
+    # sharing one empty-string bucket, and fails open on unparseable input (the per-ip
+    # throttle still applies).
     def auth_param(key)
-      value = params[key].presence || ActionDispatch::Request.new(env).params[key].presence
-      value if value.is_a?(String)
+      value = raw_auth_param(key)
+      value.presence if value.is_a?(String)
+    end
+
+    def raw_auth_param(key)
+      ActionDispatch::Request.new(env).params[key]
     rescue StandardError
       nil
     end
@@ -53,7 +59,10 @@ class Rack::Attack
     # reset/resend read params only, so honoring it there lets a spoofed header
     # exhaust a victim's bucket.
     def normalized_auth_email(include_header: false)
-      email = auth_param('email')
+      email = raw_auth_param('email')
+      return NON_STRING_EMAIL_KEY if email && !email.is_a?(String)
+
+      email = email.presence
       email = get_header('HTTP_EMAIL').presence if email.nil? && include_header
       email&.downcase&.gsub(/\s+/, '')
     end
