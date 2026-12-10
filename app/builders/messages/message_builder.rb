@@ -108,9 +108,7 @@ class Messages::MessageBuilder
   def message_type
     raise StandardError, 'Message type is not supported' unless Message.message_types.key?(@message_type)
 
-    if @conversation.inbox.channel_type != 'Channel::Api' && @message_type == 'incoming'
-      raise StandardError, 'Incoming messages are only allowed in Api inboxes'
-    end
+    raise StandardError, 'Incoming messages are only allowed in Api inboxes' if @message_type == 'incoming' && !@conversation.inbox.api?
 
     @message_type
   end
