@@ -4,6 +4,8 @@ module AutoAssignmentHandler
 
   included do
     after_save :run_auto_assignment
+    after_commit :enqueue_auto_assignment_v2
+    after_rollback :reset_auto_assignment_v2_request
   end
 
   private
@@ -15,17 +17,28 @@ module AutoAssignmentHandler
     return unless should_run_auto_assignment?
 
     if inbox.auto_assignment_v2_enabled?
-      # Coalesces bursts of triggers per inbox. Fine if the job runs even when the
-      # surrounding save rolls back: it only scans the inbox's current unassigned
-      # conversations, so running it for an uncommitted change is harmless.
       clear_offline_assignee_for_v2!
-      AutoAssignment::AssignmentJob.enqueue_for_inbox(inbox.id)
+      # Enqueue after commit so the job's scan can see this conversation. Accumulate across saves
+      # in one transaction: saved_changes only reflects the last save by the time after_commit runs.
+      @auto_assignment_v2_requested = true
     else
       # Use legacy assignment system
       # If conversation has a team, only consider team members for assignment
       allowed_agent_ids = team_id.present? ? team_member_ids_with_capacity : inbox.member_ids_with_assignment_capacity
       AutoAssignment::AgentAssignmentService.new(conversation: self, allowed_agent_ids: allowed_agent_ids).perform
     end
+  end
+
+  # Rails 7.1 has no ActiveRecord.after_all_transactions_commit (upstream #16154 uses it on 7.2+).
+  def enqueue_auto_assignment_v2
+    return unless @auto_assignment_v2_requested
+
+    @auto_assignment_v2_requested = false
+    AutoAssignment::AssignmentJob.enqueue_for_inbox(inbox_id)
+  end
+
+  def reset_auto_assignment_v2_request
+    @auto_assignment_v2_requested = false
   end
 
   def conversation_status_changed_to_resolved_or_snoozed?

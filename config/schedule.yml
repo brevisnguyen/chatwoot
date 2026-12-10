@@ -62,9 +62,10 @@ delete_accounts_job:
   class: 'Internal::DeleteAccountsJob'
   queue: scheduled_jobs
 
-# executed every 30 minutes for assignment_v2
+# executed every minute for assignment_v2
+# safety net for conversations whose assignment trigger was skipped by the per-inbox in-flight gate
 periodic_assignment_job:
-  cron: '*/30 * * * *'
+  cron: '*/1 * * * *'
   class: 'AutoAssignment::PeriodicAssignmentJob'
   queue: scheduled_jobs
 

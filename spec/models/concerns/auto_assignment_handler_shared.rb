@@ -60,6 +60,42 @@ shared_examples_for 'auto_assignment_handler' do
       expect(conversation.reload.assignee).to eq(agent2)
     end
 
+    context 'with assignment v2 enqueue timing' do
+      before do
+        account.enable_features!('assignment_v2')
+        allow(AutoAssignment::AssignmentJob).to receive(:enqueue_for_inbox)
+      end
+
+      it 'enqueues the assignment job only after the creating transaction commits' do
+        ActiveRecord::Base.transaction do
+          create(:conversation, account: account, inbox: inbox, assignee: nil)
+          expect(AutoAssignment::AssignmentJob).not_to have_received(:enqueue_for_inbox)
+        end
+
+        expect(AutoAssignment::AssignmentJob).to have_received(:enqueue_for_inbox).with(inbox.id).once
+      end
+
+      it 'does not enqueue the assignment job when the transaction rolls back' do
+        ActiveRecord::Base.transaction do
+          create(:conversation, account: account, inbox: inbox, assignee: nil)
+          raise ActiveRecord::Rollback
+        end
+
+        expect(AutoAssignment::AssignmentJob).not_to have_received(:enqueue_for_inbox)
+      end
+
+      it 'enqueues once when a later save in the same transaction does not touch the status' do
+        pending_conversation = create(:conversation, account: account, inbox: inbox, assignee: nil, status: :pending)
+
+        ActiveRecord::Base.transaction do
+          pending_conversation.update!(status: :open)
+          pending_conversation.update!(priority: :high)
+        end
+
+        expect(AutoAssignment::AssignmentJob).to have_received(:enqueue_for_inbox).with(inbox.id).once
+      end
+    end
+
     context 'when reopening with an offline assignee' do
       let(:offline_agent) { create(:user, email: 'offline@example.com', account: account, auto_offline: false) }
       let(:online_agent) { create(:user, email: 'online@example.com', account: account, auto_offline: false) }
