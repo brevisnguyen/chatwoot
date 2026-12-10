@@ -70,6 +70,15 @@ class Rack::Attack
       email&.downcase&.gsub(/\s+/, '')
     end
 
+    # The super admin form posts the email scoped as super_admin[email].
+    def normalized_super_admin_email
+      scoped_params = raw_auth_param('super_admin')
+      email = scoped_params['email'] if scoped_params.is_a?(Hash)
+      return NON_STRING_EMAIL_KEY unless email.nil? || email.is_a?(String)
+
+      email.downcase.gsub(/\s+/, '') if email.present?
+    end
+
     # Key MFA attempts on the token's user: the JWT decoder accepts several encodings of one token.
     def mfa_token_user_id
       token = auth_param('mfa_token')
@@ -120,13 +129,7 @@ class Rack::Attack
   end
 
   throttle('super_admin_login/email', limit: 5, period: 15.minutes) do |req|
-    if req.path_without_extensions == '/super_admin/sign_in' && req.post?
-      # NOTE: This line used to throw ArgumentError /rails/action_mailbox/sendgrid/inbound_emails : invalid byte sequence in UTF-8
-      # Hence placed in the if block
-      # ref: https://github.com/rack/rack-attack/issues/399
-      email = req.params['email'].presence || ActionDispatch::Request.new(req.env).params['email'].presence
-      email.to_s.downcase.gsub(/\s+/, '')
-    end
+    req.normalized_super_admin_email if req.path_without_extensions == '/super_admin/sign_in' && req.post?
   end
 
   # ### Prevent Brute-Force Login Attacks ###

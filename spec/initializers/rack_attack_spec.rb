@@ -31,6 +31,23 @@ describe 'Rack::Attack auth throttles' do
     build_env(path, Rack::Utils.build_nested_query(params), 'application/x-www-form-urlencoded')
   end
 
+  describe 'super_admin_login/email' do
+    it 'keys the scoped form email, normalized' do
+      env = form_env({ 'super_admin' => { 'email' => ' Admin@Example.COM ', 'password' => 'x' } }, '/super_admin/sign_in')
+      expect(throttle_key('super_admin_login/email', env)).to eq('admin@example.com')
+    end
+
+    it 'skips requests without an email instead of sharing a blank key' do
+      env = form_env({ 'super_admin' => { 'password' => 'x' } }, '/super_admin/sign_in')
+      expect(throttle_key('super_admin_login/email', env)).to be_nil
+    end
+
+    it 'buckets non-string emails together' do
+      env = form_env({ 'super_admin' => { 'email' => ['a@example.com'] } }, '/super_admin/sign_in')
+      expect(throttle_key('super_admin_login/email', env)).to eq(Rack::Attack::Request::NON_STRING_EMAIL_KEY)
+    end
+  end
+
   describe 'login/ip' do
     it 'counts form-encoded password sign-ins by ip' do
       expect(throttle_key('login/ip', form_env({ 'email' => 'a@b.com', 'password' => 'x' }))).to eq(ip)
