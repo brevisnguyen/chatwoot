@@ -143,9 +143,7 @@ class Contact < ApplicationRecord
       .where.missing(:conversations)
   }
 
-  def get_source_id(inbox_id)
-    contact_inboxes.find_by!(inbox_id: inbox_id).source_id
-  end
+  def get_source_id(inbox_id) = contact_inboxes.find_by!(inbox_id: inbox_id).source_id
 
   def push_event_data
     data = {
@@ -196,9 +194,7 @@ class Contact < ApplicationRecord
     email_format
   end
 
-  def self.from_email(email)
-    find_by(email: email&.downcase)
-  end
+  def self.from_email(email) = find_by(email: email&.downcase)
 
   private
 
