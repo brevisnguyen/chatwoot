@@ -80,5 +80,15 @@ RSpec.describe 'Passwords API', type: :request do
       )
       expect(Current.user).to be_nil
     end
+
+    it 'sends users with MFA enabled to sign in instead of issuing session tokens' do
+      user.update!(otp_required_for_login: true)
+      reset_password(reset_token_for(user))
+
+      expect(response).to have_http_status(:success)
+      expect(response.parsed_body).to eq('mfa_required' => true)
+      expect(response.headers['access-token']).to be_nil
+      expect(user.reload.valid_password?('NewPassword1!')).to be true
+    end
   end
 end

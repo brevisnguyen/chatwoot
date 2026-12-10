@@ -104,7 +104,8 @@ export const setNewPassword = async ({
       password_confirmation: confirmPassword,
       password,
     });
-    setAuthCredentials(response);
+    // MFA users get no session here; they sign in again and pass the OTP step.
+    if (!response.data.mfa_required) setAuthCredentials(response);
   } catch (error) {
     throwErrorMessage(error);
   }
