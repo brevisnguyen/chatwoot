@@ -72,6 +72,7 @@ class Message < ApplicationRecord
   validates :inbox_id, presence: true
   validates :conversation_id, presence: true
   validates_with ContentAttributeValidator
+  validate :submitted_form_images_are_fresh_uploads, if: -> { form? && will_save_change_to_content_attributes? }
   validates_with JsonSchemaValidator,
                  schema: TEMPLATE_PARAMS_SCHEMA,
                  attribute_resolver: ->(record) { record.additional_attributes }
@@ -306,8 +307,21 @@ class Message < ApplicationRecord
     Array(attrs['submitted_values']).select { |sv| image_names.include?(sv['name']) && sv['value'].present? }
   end
 
+  # A submitted value is a signed blob id from the widget, so accept only a fresh direct upload.
+  # A blob already attached elsewhere could belong to another account and would leak through the file url.
+  def submitted_form_images_are_fresh_uploads
+    previous_values = form_image_values(attribute_in_database('content_attributes') || {}).pluck('value')
+    form_image_values(content_attributes).each do |sv|
+      next if previous_values.include?(sv['value'])
+
+      blob = ActiveStorage::Blob.find_signed(sv['value'])
+      errors.add(:content_attributes, :invalid) if blob.nil? || blob.attachments.exists?
+    end
+  end
+
+  # Purge only blobs nothing else uses, so a form can never remove a file attached to another record.
   def purge_form_image_blobs
-    form_image_blobs.each(&:purge_later)
+    form_image_blobs.each { |blob| blob.purge_later unless blob.attachments.exists? }
   end
 
   def enrich_form_image_urls!(attrs)

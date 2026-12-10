@@ -885,4 +885,52 @@ RSpec.describe Message do
       end
     end
   end
+
+  describe 'form image submissions' do
+    let(:form_message) do
+      create(:message, content_type: 'form', message_type: :outgoing,
+                       content_attributes: { items: [{ name: 'photo', label: 'Photo', type: 'image' }] })
+    end
+    let(:blob) { ActiveStorage::Blob.create_and_upload!(io: Rails.root.join('spec/assets/avatar.png').open, filename: 'avatar.png') }
+
+    def submit(value)
+      form_message.update(submitted_values: [{ name: 'photo', title: 'Photo', value: value }])
+    end
+
+    it 'accepts a fresh direct upload' do
+      expect(submit(blob.signed_id)).to be true
+    end
+
+    it 'rejects a blob already attached to another record' do
+      other_account = create(:account)
+      create(:message, account: other_account).attachments.create!(account: other_account, file_type: :image, file: blob)
+
+      expect(submit(blob.signed_id)).to be false
+      expect(form_message.errors[:content_attributes]).to be_present
+    end
+
+    it 'rejects a value that is not a signed blob id' do
+      expect(submit('not-a-signed-id')).to be false
+    end
+
+    it 'keeps validating earlier submissions as they were accepted' do
+      submit(blob.signed_id)
+      create(:message).attachments.create!(account: form_message.account, file_type: :image, file: blob)
+
+      expect(form_message.reload.update(content_attributes: form_message.content_attributes.merge(deleted: true))).to be true
+    end
+
+    it 'does not purge a blob that is attached to another record when the form is destroyed' do
+      submit(blob.signed_id)
+      create(:message).attachments.create!(account: form_message.account, file_type: :image, file: blob)
+
+      expect { form_message.destroy! }.not_to have_enqueued_job(ActiveStorage::PurgeJob)
+    end
+
+    it 'purges its own upload when the form is destroyed' do
+      submit(blob.signed_id)
+
+      expect { form_message.destroy! }.to have_enqueued_job(ActiveStorage::PurgeJob).with(blob)
+    end
+  end
 end
