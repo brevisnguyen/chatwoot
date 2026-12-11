@@ -3,6 +3,8 @@ class WidgetsController < ActionController::Base
   include WidgetHelper
 
   RESET_TOKEN = 'reset'.freeze
+  # The host-only cookie used before the token cookie was shared across subdomains
+  LEGACY_TOKEN_COOKIE = :cw_conversation
 
   before_action :set_global_config
   before_action :set_web_widget
@@ -35,12 +37,11 @@ class WidgetsController < ActionController::Base
   end
 
   def set_token
-    if permitted_params[:cw_conversation] == RESET_TOKEN
-      cookies.delete(:cw_conversation)
-      @token = nil
-    else
-      @token = permitted_params[:cw_conversation].presence || cookies[:cw_conversation].presence
-    end
+    @token = if permitted_params[:cw_conversation] == RESET_TOKEN
+               nil
+             else
+               permitted_params[:cw_conversation].presence || cookies[token_cookie].presence || cookies[LEGACY_TOKEN_COOKIE].presence
+             end
     @auth_token_params = if @token.present?
                            ::Widget::TokenService.new(token: @token).decode_token
                          else
@@ -72,13 +73,20 @@ class WidgetsController < ActionController::Base
   def persist_widget_token
     return if @token.blank?
 
-    cookies[:cw_conversation] = {
+    cookies.delete(LEGACY_TOKEN_COOKIE) if cookies[LEGACY_TOKEN_COOKIE].present?
+    cookies[token_cookie] = {
       value: @token,
+      domain: :all,
       expires: 180.days.from_now,
       httponly: true,
       same_site: :lax,
       secure: request.ssl?
     }
+  end
+
+  # One cookie per widget, shared across subdomains (a.domain.com, b.domain.com) so they resume the same session
+  def token_cookie
+    "cw_widget_#{@web_widget.website_token}"
   end
 
   def ensure_account_is_active
