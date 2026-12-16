@@ -13,6 +13,7 @@ class WidgetsController < ActionController::Base
   before_action :set_token
   before_action :set_contact
   before_action :build_contact
+  before_action :update_contact_ip
   after_action :persist_widget_token
   after_action :allow_iframe_requests
 
@@ -65,6 +66,18 @@ class WidgetsController < ActionController::Base
 
     @contact_inbox, @token = build_contact_inbox_with_token(@web_widget, additional_attributes)
     @contact = @contact_inbox.contact
+  end
+
+  # A returning visitor keeps the same contact, so record the IP they are on now.
+  # Not update!: a contact with invalid legacy data should still get the widget.
+  def update_contact_ip
+    return unless @web_widget.inbox.account.feature_enabled?('ip_lookup')
+
+    attributes = @contact.additional_attributes || {}
+    return if (attributes['updated_at_ip'] || attributes['created_at_ip']) == request.remote_ip
+
+    updated = @contact.update(additional_attributes: attributes.merge('updated_at_ip' => request.remote_ip))
+    ContactIpLookupJob.perform_later(@contact) if updated
   end
 
   # Persist the auth token as a first-party cookie so a direct widget load

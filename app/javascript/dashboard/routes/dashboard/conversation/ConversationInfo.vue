@@ -40,7 +40,11 @@ const platformName = computed(() => {
   return `${name} ${version}`;
 });
 
-const createdAtIp = computed(() => props.contactAttributes.created_at_ip);
+const ipAddress = computed(
+  () =>
+    props.contactAttributes.updated_at_ip ||
+    props.contactAttributes.created_at_ip
+);
 
 const staticElements = computed(() =>
   [
@@ -75,7 +79,7 @@ const staticElements = computed(() =>
       type: 'static_attribute',
     },
     {
-      content: createdAtIp,
+      content: ipAddress,
       title: 'CONTACT_PANEL.IP_ADDRESS',
       key: 'static-ip-address',
       type: 'static_attribute',

@@ -85,8 +85,10 @@ export default {
         this.browserInfo;
       return `${name} ${version}`.trim();
     },
-    createdAtIp() {
-      return this.additionalAttributes.created_at_ip || '';
+    ipAddress() {
+      const { updated_at_ip: updatedAtIp, created_at_ip: createdAtIp } =
+        this.additionalAttributes;
+      return updatedAtIp || createdAtIp || '';
     },
     location() {
       const { locationText, countryCode } = formatIpLocation(
@@ -162,7 +164,7 @@ export default {
       const text = [
         `${this.$t('CONTACT_PANEL.BROWSER')}: ${this.browserName}`,
         `${this.$t('CONTACT_PANEL.OS')}: ${this.platformName}`,
-        `${this.$t('CONTACT_PANEL.IP_ADDRESS')}: ${this.createdAtIp}`,
+        `${this.$t('CONTACT_PANEL.IP_ADDRESS')}: ${this.ipAddress}`,
       ].join('\n');
       await copyTextToClipboard(text);
       useAlert(this.$t('CONTACT_PANEL.COPY_SUCCESSFUL'));
@@ -277,7 +279,7 @@ export default {
             :title="$t('CONTACT_PANEL.OS')"
           />
           <ContactInfoRow
-            :value="createdAtIp"
+            :value="ipAddress"
             icon="location"
             emoji="📍"
             :title="$t('CONTACT_PANEL.IP_ADDRESS')"
