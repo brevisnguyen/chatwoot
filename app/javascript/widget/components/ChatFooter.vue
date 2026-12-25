@@ -12,6 +12,7 @@ import configMixin from 'widget/mixins/configMixin';
 import { IFrameHelper } from '../helpers/utils';
 import { CHATWOOT_ON_START_CONVERSATION } from '../constants/sdkEvents';
 import { emitter } from 'shared/helpers/mitt';
+import { isReloadingForStaleBuild } from 'widget/helpers/staleBuildReload';
 
 const TRANSCRIPT_COOLDOWN_MS = 15000;
 
@@ -123,6 +124,9 @@ export default {
         await this.createConversation({});
         await this.router.replace({ name: 'messages' });
       } catch (error) {
+        // The page is reloading onto the current build; no error to show
+        if (isReloadingForStaleBuild()) return;
+
         emitter.emit(BUS_EVENTS.SHOW_ALERT, {
           message: this.$t('START_CONVERSATION_ERROR'),
         });

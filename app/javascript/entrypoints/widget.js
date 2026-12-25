@@ -17,6 +17,7 @@ import {
 } from 'shared/helpers/Validators';
 import { decodeWebChannelTextFields } from '../widget/helpers/webChannelConfig';
 import { rewriteAttachmentHost } from '../shared/helpers/attachmentHost';
+import { reloadForStaleBuild } from '../widget/helpers/staleBuildReload';
 
 const i18n = createI18n({
   legacy: false, // https://github.com/intlify/vue-i18n/issues/1902
@@ -49,9 +50,7 @@ app.use(
 
 // A long-lived widget page (e.g. restored by iOS Safari) can reference lazy
 // chunks removed by a newer deploy; reload to pick up the current build.
-window.addEventListener('vite:preloadError', () => {
-  window.location.reload();
-});
+window.addEventListener('vite:preloadError', reloadForStaleBuild);
 
 window.onload = async () => {
   await decodeWebChannelTextFields();

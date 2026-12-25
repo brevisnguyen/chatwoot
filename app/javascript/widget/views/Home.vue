@@ -5,6 +5,7 @@ import { useRouter } from 'vue-router';
 import configMixin from 'widget/mixins/configMixin';
 import { emitter } from 'shared/helpers/mitt';
 import { BUS_EVENTS } from 'shared/constants/busEvents';
+import { isReloadingForStaleBuild } from 'widget/helpers/staleBuildReload';
 import ArticleContainer from '../components/pageComponents/Home/Article/ArticleContainer.vue';
 export default {
   name: 'Home',
@@ -68,6 +69,9 @@ export default {
 
         await this.router.replace({ name: 'messages' });
       } catch (error) {
+        // The page is reloading onto the current build; no error to show
+        if (isReloadingForStaleBuild()) return;
+
         emitter.emit(BUS_EVENTS.SHOW_ALERT, {
           message: this.$t('START_CONVERSATION_ERROR'),
         });
